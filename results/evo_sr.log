@@ -1,0 +1,22 @@
+start (hand-set) fitness 0.228 dir 0.54
+gen  0 | best 0.496 (dir 0.53) | pop mean 0.277 | 35s | eta_M=0.0304, gamma_M=0.803, eta_T=0.0747, beta=24.4, w_r=0.302, kappa=0.194
+gen  1 | best 0.557 (dir 0.55) | pop mean 0.384 | 66s | eta_M=0.0209, gamma_M=0.8, eta_T=0.0127, beta=8.15, w_r=0.722, kappa=0.479
+gen  2 | best 0.693 (dir 0.75) | pop mean 0.507 | 96s | eta_M=0.041, gamma_M=0.961, eta_T=0.0163, beta=5.71, w_r=0.443, kappa=0.396
+gen  3 | best 0.704 (dir 0.77) | pop mean 0.559 | 126s | eta_M=0.0108, gamma_M=0.986, eta_T=0.0215, beta=16.3, w_r=0.284, kappa=0.508
+gen  4 | best 0.777 (dir 0.80) | pop mean 0.657 | 155s | eta_M=0.0314, gamma_M=0.995, eta_T=0.00884, beta=22.8, w_r=0.076, kappa=0.542
+gen  5 | best 0.794 (dir 0.83) | pop mean 0.717 | 184s | eta_M=0.0315, gamma_M=0.997, eta_T=0.0122, beta=8.99, w_r=0.0793, kappa=0.581
+gen  6 | best 0.800 (dir 0.82) | pop mean 0.686 | 214s | eta_M=0.0536, gamma_M=0.997, eta_T=0.005, beta=17.3, w_r=0.0483, kappa=0.594
+gen  7 | best 0.826 (dir 0.84) | pop mean 0.766 | 244s | eta_M=0.0445, gamma_M=0.996, eta_T=0.005, beta=55.6, w_r=0.364, kappa=0.715
+gen  8 | best 0.809 (dir 0.79) | pop mean 0.778 | 272s | eta_M=0.0206, gamma_M=0.986, eta_T=0.005, beta=28.1, w_r=0.171, kappa=0.651
+gen  9 | best 0.818 (dir 0.84) | pop mean 0.788 | 302s | eta_M=0.0241, gamma_M=0.993, eta_T=0.005, beta=49.3, w_r=0.107, kappa=0.895
+gen 10 | best 0.817 (dir 0.83) | pop mean 0.796 | 331s | eta_M=0.0316, gamma_M=0.994, eta_T=0.005, beta=45.8, w_r=0.184, kappa=0.831
+gen 11 | best 0.825 (dir 0.84) | pop mean 0.799 | 359s | eta_M=0.0314, gamma_M=0.994, eta_T=0.005, beta=48.1, w_r=0.458, kappa=0.885
+gen 12 | best 0.816 (dir 0.85) | pop mean 0.796 | 387s | eta_M=0.0167, gamma_M=0.993, eta_T=0.00616, beta=33.6, w_r=0.199, kappa=0.803
+gen 13 | best 0.842 (dir 0.84) | pop mean 0.805 | 416s | eta_M=0.0296, gamma_M=0.994, eta_T=0.00821, beta=29.3, w_r=0.184, kappa=0.842
+gen 14 | best 0.823 (dir 0.86) | pop mean 0.811 | 444s | eta_M=0.0239, gamma_M=0.995, eta_T=0.005, beta=26.4, w_r=0.419, kappa=0.91
+gen 15 | best 0.819 (dir 0.82) | pop mean 0.802 | 472s | eta_M=0.0224, gamma_M=0.991, eta_T=0.005, beta=8.96, w_r=0.273, kappa=0.906
+gen 16 | best 0.829 (dir 0.82) | pop mean 0.809 | 501s | eta_M=0.0163, gamma_M=0.988, eta_T=0.005, beta=9.98, w_r=0.308, kappa=0.958
+gen 17 | best 0.829 (dir 0.83) | pop mean 0.808 | 529s | eta_M=0.0167, gamma_M=0.995, eta_T=0.00784, beta=11.7, w_r=0.196, kappa=0.929
+gen 18 | best 0.826 (dir 0.85) | pop mean 0.805 | 558s | eta_M=0.019, gamma_M=0.991, eta_T=0.005, beta=14.6, w_r=0.327, kappa=0.985
+gen 19 | best 0.827 (dir 0.83) | pop mean 0.807 | 586s | eta_M=0.0226, gamma_M=0.981, eta_T=0.005, beta=16.2, w_r=0.221, kappa=0.877
+picked final_mean (0.8174164193643984, 0.8284722222222223) {'eta_M': np.float64(0.01935285284057063), 'gamma_M': np.float64(0.9874399435929507), 'eta_T': np.float64(0.005119430759274834), 'beta': np.float64(14.209170065342029), 'w_r': np.float64(0.24838909442455345), 'kappa': np.float64(0.8707447903680485)}
