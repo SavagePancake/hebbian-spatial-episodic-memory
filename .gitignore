@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+results/nav_eval.pkl
+results/seed0_net.pkl
+results/pi_*.pkl
