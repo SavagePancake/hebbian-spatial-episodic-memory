@@ -1,12 +1,46 @@
-"""Grouped recall comparisons on 100 new episodes per seed.
+"""
+Figure 5: recall on 100 new episodes per seed.
 
-Run python paper/fig_results_eval.py after run_experiment.py and check_recall.py.
+Reads results/recall_check.json and results/fixed_recall_check.json, which check_recall.py writes.
+
+    python "paper/Figure 5 (results).py"      -> figures/paper/Figure 5.png
 """
 import json
 
-from paper_style import LINKS, MUTED, NO_LINKS, PAGE_WIDTH, ROOT, panel_letter, save, setup
+import numpy as np
+
+from paper_style import INK, LINKS, MUTED, NO_LINKS, PAGE_WIDTH, ROOT, panel_letter, save, setup
 import matplotlib.pyplot as plt
-from fig_results import CHANCE, bars
+
+CHANCE = 5 / 60          # a random guess lands within 2 positions of the answer
+
+
+def bars(ax, groups, series, width=0.27, *, show_sd=False):
+    """groups: x labels. series: [(label, colour, [values per seed] for each group)]."""
+    k = len(series)
+    for g in range(len(groups)):
+        for i, (label, colour, per_group) in enumerate(series):
+            vals = np.asarray(per_group[g]) * 100
+            x = g + (i - (k - 1) / 2) * width
+            ax.bar(x, vals.mean(), width * 0.9, color=colour, label=label if g == 0 else None, zorder=2)
+            dots = np.full(len(vals), x)
+            top = vals.max()
+            if show_sd:
+                sd = vals.std(ddof=1)
+                ax.errorbar(x, vals.mean(), yerr=sd, fmt="none", ecolor=INK,
+                            capsize=3, elinewidth=1, capthick=1, zorder=3)
+                dots += width * np.linspace(-.37, -.18, len(vals))
+                top = max(top, vals.mean() + sd)
+            ax.scatter(dots, vals, s=9, color=INK, zorder=4, lw=0)
+            ax.text(x, top + 2.5, f"{vals.mean():.0f}%", ha="center", va="bottom",
+                    fontsize=7, color=INK)
+    ax.axhline(CHANCE * 100, color=MUTED, lw=0.9, ls="--", zorder=1)
+    ax.set_xticks(range(len(groups)), groups)
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylim(0, 108)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylabel("objects recalled (%)")
+    ax.set_xlim(-0.6, len(groups) - 0.4)
 
 
 def compare(ax, groups, first, second):
@@ -20,14 +54,11 @@ def compare(ax, groups, first, second):
 def main():
     setup()
     results = ROOT / "results"
-    moving = json.loads((results / "recall_check.json").read_text())
     fixed_path = results / "fixed_recall_check.json"
-    if fixed_path.exists():
-        fixed = json.loads(fixed_path.read_text())
-    else:
-        from fig_results_new import evaluate_fixed
-        fixed = evaluate_fixed()
-        fixed_path.write_text(json.dumps(fixed, indent=2) + "\n")
+    if not fixed_path.exists():
+        raise SystemExit("results/fixed_recall_check.json is missing: run python check_recall.py first")
+    moving = json.loads((results / "recall_check.json").read_text())
+    fixed = json.loads(fixed_path.read_text())
 
     normal = moving["normal"]["per_seed"]
     fig, (a, b) = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.2))

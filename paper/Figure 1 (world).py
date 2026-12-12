@@ -1,9 +1,39 @@
-"""Render only the ring from panel A of fig_world.py."""
+"""
+Figure 1: the world. The ring track in the first training episode of seed 0: where the
+six objects are and the agent's last 25 steps.
+
+    python "paper/Figure 1 (world).py"      -> figures/paper/Figure 1.png
+"""
 import numpy as np
 
 from paper_style import INK, MUTED, OBJECT, RULE, save, setup
 import matplotlib.pyplot as plt
-from fig_world import TRAIL, angle, first_episode, xy
+from config import Config
+from network import MemoryNetwork
+from world import World
+
+TRAIL = 25            # how many recent steps of the walk to draw
+
+
+def angle(p, n):
+    """Position p on the ring -> angle, with position 0 at the top, increasing clockwise."""
+    return np.pi / 2 - 2 * np.pi * np.asarray(p) / n
+
+
+def xy(p, n, r):
+    a = angle(p, n)
+    return r * np.cos(a), r * np.sin(a)
+
+
+def first_episode(seed=0):
+    """The layout and walk of the first training episode, drawn in the same order as train.py."""
+    cfg = Config(seed=seed)
+    rng = np.random.default_rng(seed)
+    world = World(cfg, rng)
+    MemoryNetwork(cfg, rng)                       # uses the random numbers the network uses at the start
+    layout = world.new_layout()
+    positions = world.walk()
+    return cfg, world, layout, positions
 
 
 def main(seed=0):

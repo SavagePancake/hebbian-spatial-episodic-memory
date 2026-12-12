@@ -14,7 +14,11 @@ It does this twice on the same episodes:
     frozen           slow weights W, thresholds and decoder U frozen; only the fast links learn
                      (how much can the fast links do on their own?)
 
+Then it runs the same test on the networks trained with objects that never move
+(results/fixed_seed<k>.pkl), for Figure 5a.
+
     python check_recall.py           # needs run_experiment.py to have been run first
+                                     # -> results/recall_check.json, results/fixed_recall_check.json
 """
 import copy
 import json
@@ -107,5 +111,28 @@ def main(seeds=(0, 1, 2), n_episodes=100):
     print("\nSaved results/recall_check.json")
 
 
+def check_fixed(seeds=(0, 1, 2), n_episodes=100):
+    """The same test on the networks trained with objects that never move."""
+    scores = {regime: {"per_seed": {"with links": [], "no links": []}} for regime in ("normal", "frozen")}
+    for seed in seeds:
+        saved = pickle.load(open(os.path.join(RESULTS, f"fixed_seed{seed}.pkl"), "rb"))
+        net0, world = saved["net"], saved["world"]
+        assert not world.cfg.objects_move
+        world.rng = np.random.default_rng(10_000 + seed)          # same episode seeds as the moving test
+        episodes = [(world.new_layout(), world.walk()) for _ in range(n_episodes)]
+        for regime, slow in (("normal", True), ("frozen", False)):
+            rows = test_on_new_episodes(copy.deepcopy(net0), world, episodes, slow)
+            for mode, values in scores[regime]["per_seed"].items():
+                values.append(float(per_episode_accuracy(rows, mode).mean()))
+
+    print(f"\nObjects that never move, {n_episodes} new episodes x {len(seeds)} seeds")
+    for regime, result in scores.items():
+        print(f"{regime:10s}" + "".join(f"{m:>13s} {np.mean(v):6.1%}" for m, v in result["per_seed"].items()))
+    with open(os.path.join(RESULTS, "fixed_recall_check.json"), "w") as f:
+        f.write(json.dumps(scores, indent=2) + "\n")
+    print("Saved results/fixed_recall_check.json")
+
+
 if __name__ == "__main__":
     main()
+    check_fixed()

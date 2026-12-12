@@ -6,20 +6,21 @@ When object locations changed each episode, using fast links at recall raised ac
 
 ## Run the experiment
 
-From the repository root, with Python 3 installed, run the following commands in order. Training and evaluation write to `results/` and replace the corresponding JSON summaries.
+From the repository root, with Python 3 installed, one command rebuilds every result and figure from the same trained networks and prints the numbers the paper quotes:
 
 ```bash
 python -m pip install -r requirements.txt
-python run_experiment.py
-python check_recall.py
-python make_figures.py
+python make_everything.py
 ```
+
+It trains the six networks only if they are missing (or with `--retrain`). Otherwise it reuses them, so every JSON file and figure comes from the same networks. The steps it runs, which also work one at a time:
 
 | Command | What it produces |
 |---|---|
 | `python run_experiment.py` | Six trained networks (two environments × seeds 0, 1 and 2), saved as local pickle files, plus [the training summary](results/summary.json) |
-| `python check_recall.py` | [Recall results](results/recall_check.json) for 100 new episodes per seed in the moving-object environment |
+| `python check_recall.py` | Recall on 100 new episodes per seed: [objects moving](results/recall_check.json) and [objects fixed](results/fixed_recall_check.json) |
 | `python make_figures.py` | Four diagnostic plots in `figures/` covering cell types, example neurons, training and recall |
+| `python "paper/Figure 1 (world).py"` … `"paper/Figure 5 (results).py"` | The five paper figures in `figures/paper/` |
 
 For a single training run, use `python train.py`. The default run lasts 400 episodes of 300 steps each.
 
@@ -37,7 +38,7 @@ The script writes `table_parameters.png`, `table_parameters.md` and `table_param
 
 ## Paper figures
 
-The [five numbered PNGs](figures/paper/) are ready to view on GitHub. The [paper scripts](paper/) are separate from `make_figures.py`. To regenerate Figure 1, the script also needs `fig_world.py`. Figure 5 needs `fig_results.py` and, for fixed-location evaluation, `fig_results_new.py`. These three helpers are missing from a fresh clone.
+The [five numbered PNGs](figures/paper/) are ready to view on GitHub. Each has its own script in [paper/](paper/), and `python make_everything.py` redraws all five. Figures 4 and 5 read the trained networks and the recall results in `results/`.
 
 | Figure | What it shows |
 |---|---|
@@ -55,7 +56,7 @@ The [five numbered PNGs](figures/paper/) are ready to view on GitHub. The [paper
 
 With moving objects, Figure 4a shows an average of **287 place cells and 80 object cells** per network. In the fixed environment, the same six objects always occupy the same positions. No cells met the object-cell criterion, and about 107 of 400 cells were mixed. The network could learn object and location together.
 
-The committed training summary records a different moving-object run (about 292 place cells and 79 object cells on average). The counts above follow Figure 4. Exact values can vary across runs and numerical environments.
+These counts match `results/summary.json`. Exact values can vary across runs and numerical environments (the same seeds give slightly different networks on different machines).
 
 ### Where was the object?
 
@@ -75,7 +76,7 @@ Figure 5 reports **100 new episodes per seed** after training. Each seed's score
 - **Panel B** reuses the moving-object episodes from panel A. Two copies of each trained network experience identical layouts and walks. One continues all learning. The other freezes the input weights, thresholds and decoder while fast links keep updating.
 - **Bar colors** indicate whether recall uses the fast links. Both colors use the trained input weights and decoder. This explains how the fixed-location network can recall objects even when it ignores fast links.
 
-An additional control in `check_recall.py` restores the fast links from just before each episode for the recall test. With slow learning enabled, accuracy falls to 17%, suggesting that older associations can interfere with recall of the current layout.
+An additional control in `check_recall.py` restores the fast links from just before each episode for the recall test. With slow learning enabled, accuracy falls to 18%, suggesting that older associations can interfere with recall of the current layout.
 
 ## How the model works
 
