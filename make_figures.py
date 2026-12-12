@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS, FIGURES = os.path.join(HERE, "results"), os.path.join(HERE, "figures")
 PLACE, OBJECT, MIXED, SILENT = "#3C78D8", "#E69138", "#6AA84F", "#B7B7B7"
 LINKS, NO_LINKS, GREY = "#C2185B", "#7F7F7F", "#555555"
-PLACE_CELL, OBJECT_CELL = 264, 384            # the two example neurons (seed 0) shown on the slides
+PLACE_CELL, OBJECT_CELL = 264, 384            # the two example neurons (seed 0) used in the diagnostic plots
 
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 8,
                      "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False,

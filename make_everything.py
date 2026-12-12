@@ -4,13 +4,14 @@ figures and the numbers quoted in the paper all agree.
 
     python make_everything.py                  # reuse the trained networks in results/*.pkl
     python make_everything.py --retrain        # train all six networks again first (slow)
-    python make_everything.py --figures-only   # only redraw figures from the saved JSON files
+    python make_everything.py --figures-only   # redraw paper figures from the saved JSON and NPZ files
 
 Steps, in order:
   1. run_experiment.py   six trained networks (results/*.pkl) and results/summary.json
                          (only with --retrain, or when a network file is missing)
   2. check_recall.py     results/recall_check.json and results/fixed_recall_check.json
-  3. make_figures.py     the four diagnostic plots in figures/
+  3. export_cells.py     results/figure4_weights.npz for Figure 4
+     make_figures.py     the four diagnostic plots in figures/
   4. paper/Figure 1-5 and paper/table_parameters.py   -> figures/paper/
   5. prints the numbers the paper quotes, read from the files above
 
@@ -70,8 +71,9 @@ def print_numbers():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--retrain", action="store_true", help="train all six networks again first")
-    parser.add_argument("--figures-only", action="store_true", help="skip training and recall tests")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--retrain", action="store_true", help="train all six networks again first")
+    modes.add_argument("--figures-only", action="store_true", help="skip training and recall tests")
     args = parser.parse_args()
 
     missing = [p.name for p in NETWORKS if not p.exists()]
@@ -81,7 +83,8 @@ def main():
         run(ROOT / "run_experiment.py")
     if not args.figures_only:
         run(ROOT / "check_recall.py")
-    run(ROOT / "make_figures.py")
+        run(ROOT / "export_cells.py")
+        run(ROOT / "make_figures.py")
     for script in PAPER_SCRIPTS:
         run(script)
     print_numbers()

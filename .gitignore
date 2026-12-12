@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 results/*.pkl
 .DS_Store
+/replot/
+/rerun/
+/manuscript/*.aux
+/manuscript/*.log
+/manuscript/*.out

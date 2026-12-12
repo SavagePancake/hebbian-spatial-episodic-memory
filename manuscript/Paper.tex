@@ -1,0 +1,318 @@
+% !TeX program = lualatex
+% Compile twice from manuscript/.
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[margin=0.71in,top=.73in,bottom=.71in,headheight=14pt,headsep=12pt]{geometry}
+\usepackage{amsmath,needspace,graphicx,microtype,titlesec,fancyhdr,caption,enumitem,hyperref}
+\usepackage[T1]{fontenc}
+\renewcommand{\rmdefault}{ptm}
+\hypersetup{hidelinks,pdftitle={Emergence of Functional Cell Roles in a Unified Model of Spatial and Episodic Memory},pdfauthor={David Backer Peral and Helen Mao}}
+\setlength\columnsep{19pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus .5pt minus .3pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=4000
+\setlength\emergencystretch{1.5em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\itshape Functional cell roles in spatial and episodic memory}\fancyhead[R]{\small D. Backer Peral and H. Mao}\fancyfoot[C]{\small\thepage}
+\renewcommand\headrulewidth{.3pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{.45em}{}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection.}{.4em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection.}{.4em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{2pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=5pt,singlelinecheck=false}
+\setlist[itemize]{leftmargin=1.3em,labelsep=.48em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\renewcommand{\dbltopfraction}{.85}\renewcommand{\textfraction}{.08}
+\setlength\dbltextfloatsep{15pt}
+\newcommand{\wta}{\operatorname{WTA}}
+\begin{document}
+\raggedbottom
+\linespread{1.00}\selectfont
+\setlength\abovedisplayskip{5pt}\setlength\belowdisplayskip{5pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}
+\twocolumn[{\centering
+{\fontsize{20}{22}\selectfont\bfseries Emergence of Functional Cell Roles in a Unified Model\\of Spatial and Episodic Memory\par}
+\vskip 8pt{\large David Backer Peral and Helen Mao\par}
+\vskip 3pt{\itshape Yale University\par}\vskip 10pt
+\begin{minipage}{.94\textwidth}
+\setlength{\parskip}{0pt}
+{\centering\bfseries Abstract\par}\vskip 4pt
+\noindent Remembering where an object was last seen requires linking its identity to a location that may change between encounters. We asked whether neurons with identical learning rules can develop distinct spatial and object representations, and when fast recurrent plasticity contributes to recall. We trained networks of 400 neurons as an agent explored a circular track. Slow Hebbian plasticity shaped feedforward weights, while fast recurrent plasticity linked neurons active during an encounter. When object identities and locations varied across episodes, a mean of 80.3 neurons per network developed predominantly object-based input weights (three seeds). With fixed object--location pairs, none met this criterion, and the mean number of neurons with mixed weights rose from 17.3 to 107.0. On 100 new episodes per seed, using recurrent connections at retrieval raised location recall from 37.3\% to 68.4\% in the variable environment. With fixed pairs, accuracy exceeded 99\% in both conditions. These results suggest that experience can shape functional specialization within a shared population and that fast recurrent plasticity supports recall when an object's location changes.\par
+\end{minipage}\par\vskip 11pt\hrule\vskip 10pt}]
+\thispagestyle{plain}
+
+\section{Introduction}
+
+The hippocampus plays a fundamental role in both spatial cognition and episodic memory. Early studies by Scoville and Milner (1957) demonstrated the importance of the hippocampus and surrounding medial temporal lobe structures in forming new memories, while the discovery of place cells by O'Keefe and Dostrovsky (1971) established its involvement in constructing internal representations of physical space, commonly referred to as cognitive maps. Together, these findings raise a fundamental question: how can a single neural system support both spatial representations and memories of individual experiences?
+
+Spatial memory enables an organism to represent and navigate its environment, whereas episodic memory enables it to recall specific events and their associated spatial contexts. In particular, episodic memories can be preserved through lasting synaptic changes and later recalled in response to a cue, without requiring sustained neural activity between the experience and recall. Although these functions are distinct, they are inherently connected. Remembering an event often requires remembering not only what occurred, but also where it occurred. For example, finding a misplaced phone requires recalling where it was last set down.
+
+Several biological observations suggest that the functional organization of hippocampal neurons is not entirely predetermined. Place cells are identified by their spatially selective firing, a functional role that CA1 pyramidal neurons can take on. Under microscopy, dendritic segments from place cells can look similar to those from CA1 pyramidal neurons without place fields, although place cells have larger dendritic spines on average (Heredi et al., 2025). Furthermore, neighboring place cells do not necessarily encode neighboring locations, suggesting that spatial representations are distributed across the hippocampal population (Slettmoen et al., 2026).
+
+Experimental studies have also demonstrated the ability of hippocampal neurons to acquire new functional properties through experience. Komorowski, Manns, and Eichenbaum (2009) found that initially spatially selective neurons developed associations between objects and their represented locations, becoming preferentially responsive to specific object--location combinations rather than locations alone. Bittner et al. (2017) demonstrated that previously spatially unselective CA1 neurons could develop place fields following dendritic plateau potentials (a prolonged electrical activation of the neurons), through a mechanism known as behavioral timescale synaptic plasticity. However, Wang et al. (2024) found that certain hippocampal neurons consistently developed spatial selectivity earlier than others, suggesting that individual neurons may possess different intrinsic predispositions. Collectively, these findings suggest that although neurons may be predisposed to particular patterns of activity, their functional roles can be learned through experience and emerge from interactions among intrinsic properties, environmental inputs, and synaptic plasticity.
+
+From a computational perspective, attractor networks provide a framework for understanding spatial and episodic memory. An attractor is a stable state or set of states toward which the dynamics of a network converge. Discrete attractor networks, such as Hopfield networks, have been shown to store individual memories as distinct stable activity patterns and retrieve them from partial cues (Hopfield, 1982). Continuous attractor networks can represent continuously varying quantities, such as position or orientation, through a population of stable activity patterns organized along a continuous manifold (Zhang, 1996). Both frameworks can incorporate Hebbian learning, a local synaptic plasticity mechanism in which connections between coactive neurons are strengthened (Hebb, 1949).
+
+Rolls, Stringer, and Trappenberg (2002) proposed a unified model in which continuous spatial representations and discrete episodic representations coexist within a single recurrent attractor network. Their model demonstrated how associations between objects and spatial locations could be stored and subsequently retrieved in a unified model. However, the functional roles of neurons representing spatial locations and discrete events were specified beforehand, leaving open the question of how these distinct representations could emerge within an initially undifferentiated neuronal population.
+
+We extend this framework by testing whether spatial and object selectivity emerge without assigning roles to individual neurons. We predicted that varying object locations would favor separate spatial and object representations and would increase the contribution of fast recurrent connections to recall.
+
+\section{Methodology}
+
+To investigate whether spatial and object-selective neurons can emerge naturally through experience, we constructed a simulated environment and a recurrent neural network incorporating synaptic plasticity at two distinct timescales. Slow synaptic plasticity enables neurons to develop specialized representations, while fast synaptic plasticity allows the network to establish associations between these representations and retrieve episodic memories.
+
+\subsection{Environment}
+
+The environment consists of a one-dimensional circular track containing 60 discrete positions (Figure 1). A set of 12 distinct objects is defined, of which six are placed at random locations along the track at the beginning of each episode with a minimum distance of four positions.
+
+Each episode consists of 300 timesteps, during which the agent explores the environment according to a persistent random walk. At each timestep, the agent retains its previous movement action with probability 0.8. Otherwise, a new action is sampled uniformly from moving left, remaining stationary, or moving right.
+
+The agent's position is updated according to
+\begin{equation}p_{t+1}=(p_t+a_t)\bmod 60,\end{equation}
+where $p_t$ denotes the agent's position and $a_t\in\{-1,0,1\}$ its movement action.
+
+This movement policy introduces temporal continuity into the agent's experiences. At each timestep, the agent receives information about its current spatial location and the identity of an object, if present at that location.
+
+\begin{figure}[!t]\centering\includegraphics[width=0.74\linewidth]{../figures/paper/Figure 1.png}
+\caption{\textbf{The circular track.} Gray dots mark positions and orange squares mark the six objects. The black dot shows the agent and the gray arc traces its recent path.}\end{figure}
+
+In addition to this default, variable position environment, where six objects are randomly selected and assigned new locations at the beginning of each episode, we also define a fixed environment where the same six objects remain at their initially assigned locations throughout training.
+
+These environments allow us to investigate how differences in the consistency of object--location associations influence the emergence of neuronal specialization.
+
+\subsection{Network architecture}
+
+The model has 96 input neurons, 400 memory neurons and 60 decoder outputs, one per position. All memory neurons share the same learning rules and begin without assigned roles. Figure 2 shows the three sets of connections.
+
+\begin{itemize}
+\item $W$ ($400\times96$) contains slow feedforward connections that develop specialized representations across episodes.
+\item $R$ ($400\times400$) contains fast recurrent connections that associate memory neurons within an episode.
+\item $U$ ($60\times400$) maps memory neuron activity to spatial locations.
+\end{itemize}
+
+\begin{figure*}[!t]\centering\includegraphics[width=0.80\linewidth]{../figures/paper/Figure 2.png}
+\caption{\textbf{Network architecture.} Spatial (blue) and object (orange) inputs converge on a shared memory layer through $W$. Red connections represent fast recurrent weights $R$. The decoder $U$ maps activity to positions. Only a subset of connections is shown.}\end{figure*}
+
+The slow weights ($W$) are initialized randomly with positive values, with each memory neuron's incoming weight vector normalized to unit length. Recurrent and decoder weights are initialized to zero.
+
+\subsubsection{Spatial and object inputs}
+
+The input vector at each timestep is
+\begin{equation}x_t=[s(p_t);o(c_t)],\end{equation}
+where $s(p_t)$ represents the agent's spatial location and $o(c_t)$ the identity of the currently observed object.
+
+\textit{Spatial inputs.} Spatial locations are encoded using 36 input neurons. These neurons exhibit periodic spatial tuning across six wavelengths and six phase offsets (Figure 3). The activation of an individual spatial input neuron is defined as
+\begin{equation}g(p;\lambda,\phi)=\max(0,\cos(2\pi p/\lambda+\phi))^2,\end{equation}
+where $p$ is the current position, $\lambda$ is the wavelength and $\phi=2\pi j/6$ for $j=0,\ldots,5$.
+
+The resulting spatial input vector is normalized to unit length. This encoding ensures that nearby locations generally produce similar patterns of input activity while allowing distinct locations to be differentiated through their combined activity across wavelengths (Figure 3).
+
+\begin{figure*}[!t]\centering\includegraphics[width=0.80\linewidth]{../figures/paper/Figure 3.png}
+\caption{\textbf{Spatial encoding of ring positions using grid-like input patterns.} (a) Each of the 60 positions on the ring is represented by a unique 36-dimensional spatial fingerprint generated using six wavelengths (60, 30, 20, 15, 12, and 10 positions), each with six phase offsets. Darker blue indicates greater input activation. (b) The normalized spatial fingerprint of position 20, grouped by wavelength. (c) Cosine similarity between the fingerprint of position 20 and those of all other positions on the ring. Neighboring positions exhibit higher similarity, demonstrating that the spatial encoding preserves local proximity while distinguishing individual locations.}\end{figure*}
+
+\textit{Object inputs.} Each of the 12 objects has a fixed sparse code. We randomly selected six of the 60 inputs per object and set each to $1/\sqrt{6}$, giving the code unit norm. All other inputs are zero. When no object is present, all 60 inputs are zero.
+
+\subsection{Learning mechanisms}
+
+\subsubsection{Neuronal activation and competition}
+
+At each timestep, the activation drive of the memory neurons is computed as
+\begin{equation}h_t=Wx_t-\theta_t,\end{equation}
+where $\theta_t$ contains the individual activation thresholds of the memory neurons.
+
+A winner-take-all mechanism is subsequently applied, allowing only the 20 neurons with the highest activation drives to remain active. Each winner's activity is measured relative to the highest drive among inactive neurons.
+\begin{equation}y_i=\frac{\max(0,h_i-\tau)}{\max_j h_j-\tau},\end{equation}
+where $\tau$ is the 21st-highest activation drive.
+
+The strongest winner has unit activity, the other 19 winners have graded activity, and the remaining neurons are silent. Competition encourages specialization across input patterns.
+
+\subsubsection{Slow feedforward plasticity}
+
+The slow feedforward weights are updated using a normalized Hebbian learning rule. For each active memory neuron $i$, its incoming weight vector $w_i$ is updated according to
+\begin{align}
+\widetilde w_i &=w_i+\eta_s y_i(x-w_i),\\
+w_i &\leftarrow\widetilde w_i/\|\widetilde w_i\|_2,
+\end{align}
+where $\eta_s$ denotes the slow learning rate and $y_i$ is the neuron's current activity.
+
+This learning rule moves a neuron's weight vector toward the input patterns that repeatedly activate it. As the weights become aligned with these patterns, similar inputs are more likely to activate the neuron again, reinforcing its selectivity. Weight normalization prevents unbounded synaptic growth and introduces competition between the spatial and object components of each neuron's incoming connections.
+
+The base learning rate is set to 0.02. During object encounters, the learning rate is increased fivefold to 0.10 to account for the relative sparsity of object observations compared with spatial observations.
+
+\subsubsection{Homeostatic regulation}
+
+To prevent a small subset of memory neurons from consistently dominating the network, each neuron maintains a running estimate of its activation frequency:
+\begin{equation}r_i\leftarrow r_i+(\mathbf{1}[y_i>0]-r_i)/T,\end{equation}
+where $T=2000$ timesteps. Initially, $r_i=0.05$ and $\theta_i=0$.
+
+The activation threshold of each neuron is subsequently adjusted according to
+\begin{equation}\theta_i\leftarrow\theta_i+\eta_h\frac{N}{k}\big[(r_i-r_{\max})_+-(r_{\min}-r_i)_+\big],\end{equation}
+where $(v)_+=\max(0,v)$, $N=400$ is the number of memory neurons, $k=20$ is the number of winners, and $\eta_h=0.001$ is the homeostatic learning rate. The minimum and maximum activation frequencies are 0.005 and 0.15, respectively. Thresholds are constrained to $[-0.5,0.5]$.
+
+Frequently active neurons therefore become less excitable, while rarely active neurons become more excitable. This encourages broader participation across the neuronal population without requiring every neuron to maintain the same activation frequency.
+
+\subsubsection{Fast recurrent plasticity}
+
+While slow feedforward plasticity enables neurons to develop specialized representations across multiple experiences, fast recurrent plasticity enables the network to associate representations encountered within an individual episode.
+
+To establish associations between neurons active within temporal proximity of one another, an activity trace $z$ is maintained:
+\begin{equation}z_t=\max(y_t,\gamma z_{t-1}),\end{equation}
+where the maximum is applied elementwise and $\gamma=0.6$ is the trace decay factor.
+
+For each active presynaptic memory neuron $j$, its outgoing recurrent connections are updated according to
+\begin{equation}R_{ij}\leftarrow R_{ij}+\eta_f(z_i-R_{ij}),\end{equation}
+where $\eta_f=0.5$ is the fast learning rate and $R_{ij}$ represents the connection from neuron $j$ to neuron $i$. Self-connections are excluded.
+
+This relatively high learning rate allows associations between coactive neurons to be established rapidly. For example, when the agent encounters an object, both spatially selective and object-selective neurons may become active. Fast recurrent plasticity strengthens connections between these populations, allowing the object representation to subsequently reactivate the associated spatial representation during recall.
+
+Recurrent weights persist across episodes, allowing previous associations to be retained or overwritten through subsequent experiences. Activity traces, however, are reset at the beginning of each episode. During exploration, recurrent connections are updated but do not contribute to neuronal activation. They are used during memory retrieval.
+
+\subsubsection{Spatial decoder}
+
+A spatial decoder is introduced to interpret the activity of the memory population. Each of its 60 outputs corresponds to one position along the circular track.
+
+During exploration, decoder connections undergo a small decay followed by an activity-dependent learning update:
+\begin{align}
+\widetilde U &=(1-\delta)U,\\
+U_{:j}&\leftarrow\widetilde U_{:j}+\eta_d y_j(e_p-\widetilde U_{:j}),
+\end{align}
+where $e_p$ is a one-hot vector encoding the agent's current position, $U_{:j}$ is column $j$ of the decoder, $\eta_d=0.002$ is the decoder learning rate, and $\delta=0.0001$ is the decay factor.
+
+Through repeated exposure, the decoder learns which spatial locations are associated with particular patterns of memory neuron activity. Importantly, the decoder is used only as a readout mechanism and does not influence the formation of specialized representations within the memory population.
+
+\subsection{Episodic memory recall}
+
+At the end of each episode, the network is presented with the identity of each object encountered during exploration and tasked with recalling its spatial location. We do this by deactivating all spatial input neurons and feeding only the object representation as an input:
+\begin{equation}x_c=[0;o(c)].\end{equation}
+
+The initial memory neuron activity is computed from the object cue using the slow feedforward connections:
+\begin{equation}y^{(0)}=\wta(Wx_c-\theta).\end{equation}
+
+The network then undergoes ten recurrent activation iterations, according to
+\begin{equation}y^{(k+1)}=\wta\!\left(Wx_c+\frac{\beta Ry^{(k)}}{\sum_j y_j^{(k)}+\varepsilon}-\theta\right),\end{equation}
+where WTA denotes the winner-take-all activation function, $\beta=2.0$ controls the strength of recurrent activation, and $\varepsilon=10^{-9}$ prevents division by zero.
+
+The cue activates neurons selective for that object. Connections formed during exploration can then recruit neurons selective for the location where the agent encountered it.
+
+The decoder reads out the predicted location from the final activity pattern,
+\begin{equation}\hat p=\arg\max_p (Uy^{(10)})_p.\end{equation}
+
+No synaptic weights are modified during recall.
+
+\subsection{Experimental design and evaluation}
+
+\subsubsection{Training procedure}
+
+For each environment, we trained three independently initialized networks (seeds 0, 1 and 2) for 400 episodes of 300 steps each, or 120,000 steps per network.
+
+\subsubsection{Classification of memory neurons}
+
+We saved feedforward weights after episode 400. To identify silent neurons, we measured mean activity over 30 new walks (9,000 steps) with $W$, $U$ and $\theta$ frozen.
+
+For each neuron, we computed the share of squared incoming weight on object inputs,
+\begin{equation}f_i=\sum_{j\in\mathrm{object\ inputs}} W_{ij}^2.\end{equation}
+
+Since the incoming weight vectors are normalized to unit length, the remaining proportion, $1-f_i$, corresponds to spatial inputs.
+
+\Needspace{8\baselineskip}
+We classified neurons using the following criteria.
+\begin{itemize}
+\item \textit{Place cells} have $f_i<0.45$.
+\item \textit{Object cells} have $f_i>0.55$.
+\item \textit{Mixed cells} have $0.45\le f_i\le 0.55$.
+\item \textit{Silent cells} have mean activity $\le 0.001$, regardless of weight composition.
+\end{itemize}
+
+For Figure 4f, we measured the magnitude of the six weights associated with each object $c$ in neuron $i$ as $\|w_{i,S_c}\|_2=(\sum_{j\in S_c}W_{ij}^2)^{1/2}$, where $S_c$ indexes the active inputs in that object's code. Codes can overlap, so the same weight can contribute to several objects.
+
+\subsubsection{Recall performance and ablation experiments}
+
+Starting from each trained network, we evaluated recall on 100 new episodes per seed and environment. Each distinct object encountered during a walk contributed one query at the end of that walk. We averaged accuracy over queries within a walk, then over walks with at least one query, and finally across seeds. Recall error was calculated using the minimum circular distance between the predicted and actual object locations:
+\begin{equation}d(\hat p,p)=\min(|\hat p-p|,60-|\hat p-p|).\end{equation}
+
+A recall prediction was considered correct if its error was at most two positions, yielding a random-guess baseline of 5/60, or approximately 8.3\%.
+
+We first compared recall between the fixed and variable environments with both slow and fast learning enabled during test exploration. In the variable environment, we also evaluated a condition in which the slow feedforward weights $W$, spatial decoder $U$, and activation thresholds $\theta$ were held constant during exploration while the recurrent weights $R$ continued to update. In each comparison, we evaluated recall under two retrieval conditions using the same test episodes.
+
+\textit{Current recurrent weights.} Recall used the connections updated throughout the current episode, as described in Section 2.4.
+
+\textit{No recurrent weights.} Recall used only the feedforward connections and spatial decoder. The predicted location was
+\begin{equation}\hat p=\arg\max_p[U\,\wta(Wx_c-\theta)]_p.\end{equation}
+
+Under this condition, recall relies exclusively on object--location information encoded within the slow feedforward weights and decoder, rather than associations established through fast recurrent plasticity.
+
+\section{Results}
+
+\subsection{Emergence of spatial and object selectivity}
+
+Memory neurons developed distinct response profiles after training without being assigned functional roles at initialization. The distribution of learned cell types differed between the two environments (Figure 4a). In the variable environment, an average of 287.0 of the 400 neurons were classified as place cells, 80.3 as object cells, and 17.3 as mixed cells across three seeds. In the fixed environment, the mean number of place cells was similar (292.3), while the number of mixed cells increased to 107.0. No neurons met the object-cell criterion in any of the three fixed-environment runs. The difference between conditions was therefore concentrated in the balance of object and mixed representations.
+
+\begin{figure*}[!t]\centering\includegraphics[width=0.95\linewidth]{../figures/paper/Figure 4.png}
+\caption{\textbf{Specialization after 400 training episodes.} (a) Mean counts over three seeds per environment. (b) Object-weight shares for the variable environment, seed 0, with silent cells last. Dashed lines show the classification thresholds. (c,d) Input drive to example neurons from each position or object alone. (e) Spatial drive for the 281 place cells in this seed, scaled within each row and sorted by preferred position. (f) End-of-training weight magnitude for each object's six inputs, with neurons in the same order as in (b). Darker colors indicate larger weight magnitudes.}\end{figure*}
+
+The distribution of object-weight shares showed how strongly neurons favored one input modality (Figure 4b). Place-classified neurons were concentrated toward low object-weight shares, indicating that their incoming weights predominantly represented spatial inputs. The two example neurons illustrate how these weights translated into input drive. Neuron 264 received its strongest spatial drive at position 30, while neuron 384 received its strongest object drive from object 5 (Figures 4c--d).
+
+This selectivity extended beyond the example neurons. The sorted spatial drive profiles peaked at different positions along the track (Figure 4e). Object-classified neurons tended to have their largest weights on the inputs associated with a particular object (Figure 4f).
+
+\subsection{Recurrent contributions to object--location recall}
+
+After 400 training episodes, we evaluated recall on 100 new episodes per seed in each environment. A prediction counted as correct if it fell within two positions of the object's true location, giving a chance baseline of 8.3\%.
+
+With both learning mechanisms enabled during test exploration, fixed-layout recall reached 99.6\% with recurrent connections and 100\% without them (Figure 5a). In the variable environment, recall reached 68.4\% with these connections and 37.3\% without them. The gain averaged 31.1 percentage points across seeds (range 26.8--35.8). Accuracy in the fixed environment was already near ceiling.
+
+\begin{figure*}[!t]\centering\includegraphics[width=1.0\linewidth]{../figures/paper/Figure 5.png}
+\caption{\textbf{Object--location recall across 100 post-training episodes per seed.} (a) Recall in fixed and variable environments with slow and fast learning enabled. (b) Recall in the variable environment with slow learning enabled or frozen. Bars show means, dots show individual seeds and error bars show $\pm1$ sample standard deviation across three seeds. The dashed line marks chance (8.3\%).}\end{figure*}
+
+We then froze the slow feedforward weights, spatial decoder, and activation thresholds during test exploration in the variable environment, allowing only the fast recurrent weights to update (Figure 5b). Under this condition, recall dropped to 48.5\% with fast recurrent weights and fell to 8.2\%, close to random chance, when they were omitted at retrieval. Freezing these components reduced accuracy in both retrieval conditions. Updates to the slower components therefore also contributed to recall within the current episode. In all three seeds, the network recalled locations more accurately with recurrent connections than without them, even when the slower components were frozen.
+
+\Needspace{8\baselineskip}
+\section{Discussion}
+
+Our results show that spatial and object selectivity can develop in a single neural population and support recall of where an object was encountered. Neurons with the same initial learning rules acquired different input preferences, allowing the network to retrieve locations from object cues alone. This extends the model of Rolls, Stringer, and Trappenberg (2002) by showing how distinct representations that support associative recall can develop through experience.
+
+The regularities of that experience helped shape which roles emerged. Both environments produced similar numbers of place-classified neurons. Changing layouts produced more object-classified neurons, while fixed layouts produced more neurons with mixed input weights (Figure 4). When an object repeatedly appears at the same location, its identity and spatial inputs recur together and can be learned by the same neurons. When an object appears at different locations, its identity stays consistent across encounters, which can favor neurons that respond to the object across locations. This result offers a computational parallel to the change observed in rats by Komorowski et al. (2009). As the rats learned the task, some hippocampal neurons that initially responded to a location began firing more strongly for a particular item at that location. Our findings also connect to the distinction between anatomy and function raised in the Introduction. Heredi et al. (2025) observed similar-looking dendritic segments in neurons with different firing patterns. In our model, neurons with a shared architecture likewise developed different response profiles.
+
+Specialization also occurred within each functional group. Individual place cells were tuned to particular regions of the track, and individual object cells had stronger weights for particular object identities (Figures 4c--f). This gives the network distinct activity patterns for different places and objects. When the agent encounters an object, the fast recurrent weights can link the patterns for that specific object and the location where it was seen.
+
+One explanation for the recall pattern in Figure 5a is that when an object stays in one place, its identity becomes a reliable cue for that location. Repeated encounters can build the association into the slower connections, allowing the object cue to evoke activity that the decoder maps to the correct position. When objects move, the location to be recalled depends on the current encounter. Fast recurrent plasticity can link object-selective and place-selective neurons that were active together during exploration. Later, the object cue can reactivate activity associated with that location. Since the association is carried in the synaptic weights, the network can retrieve it after the activity from the encounter has subsided.
+
+Figure 5b suggests that slower learning can also help the network remember what it encountered in the current episode. When recurrent connections were bypassed at recall, the network performed better if its slower components had been allowed to update during exploration. One explanation is that even small feedforward updates accumulate over an episode. When an object and its location activate the same neurons, the learning rule shifts those neurons' weights toward the paired inputs. Repeated encounters can reinforce that shift enough for the object cue to evoke a more informative response by the end of the episode. Because the feedforward weights, decoder, and activation thresholds were frozen together, the experiment measures their combined contribution. The same network can thus learn stable representations while remaining sensitive to recent events.
+
+\section{Limitations and future directions}
+
+The fixed environment exposed the network to six identities, whereas the variable environment drew from twelve. The comparison therefore cannot isolate the effect of changing locations from that of varying object identities. A control that shuffles the same six objects across episodes would separate these effects.
+
+While our model demonstrates how spatial and object-selective representations can emerge within a single neural population, several aspects of the simulation limit its biological interpretation. The environment was simplified to a one-dimensional circular track, and spatial and object inputs were predefined. Future work could extend the model to two-dimensional environments and investigate how spatial representations can develop directly from sensory information and movement. Further experiments can also test for the recall of objects given location in addition to the recall of location given objects.
+
+From an analytical perspective, we hope to examine the continuous and point attractor dynamics of the learned model. This could be investigated by removing external inputs, perturbing neuronal activity, and observing how the network evolves toward stable states. Such an analysis would answer the question of whether the learned recurrent connections support an approximately continuous attractor for spatial representations and discrete point attractors for individual memories.
+
+Finally, our evaluation of episodic memory was limited to recalling object locations from the current episode. Future experiments could investigate how long these associations persist, how subsequent experiences interfere with previously stored memories, and whether multiple memories involving the same object can coexist. These extensions would help establish whether the proposed learning mechanisms can support more complex forms of episodic memory. By including inputs, tests and neural architectures more similar to the experiences and the structure of the biological brain, we can obtain a better understanding of the hippocampus through a more accurate model of memory.
+
+\Needspace{12\baselineskip}
+\section{Conclusion}
+
+We developed a unified model of spatial and episodic memory in which neuronal functional specialization emerges through experience. Through Hebbian learning, selectivity, and regularization, an initially undifferentiated population developed distinct spatial and object representations. The distribution of these representations differed between the fixed and variable environments. Furthermore, incorporating synaptic plasticity at two distinct timescales allowed the network to develop stable representations while forming flexible associations between objects and their locations. Fast recurrent plasticity was particularly important for recalling object locations in changing environments.
+
+\Needspace{9\baselineskip}
+Together, these findings provide a potential computational mechanism for how a single neural population can support both spatial and episodic memory. More broadly, our results suggest that neuronal functional specialization and memory organization can emerge from the interplay between environmental structure, experience, and synaptic plasticity. This offers insight into how the hippocampus may support multiple cognitive functions within a unified neural system.
+
+\section*{References}
+\begingroup\fontsize{9.5}{11.4}\selectfont\interlinepenalty=10000\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\newcommand{\refentry}[2]{\par\hangindent=1em\href{https://doi.org/#1}{#2}\par}
+\refentry{10.1126/science.aan3846}{Bittner, K. C., et al. (2017). Behavioral time scale synaptic plasticity underlies CA1 place fields. \textit{Science} 357, 1033--1036.}
+\par\hangindent=1em Hebb, D. O. (1949). \textit{The Organization of Behavior: A Neuropsychological Theory}. Wiley.\par
+\refentry{10.1073/pnas.2505322122}{Heredi, J., et al. (2025). Increased excitatory synapse size in hippocampal place cells compared to silent cells. \textit{PNAS} 122, e2505322122.}
+\refentry{10.1073/pnas.79.8.2554}{Hopfield, J. J. (1982). Neural networks and physical systems with emergent collective computational abilities. \textit{PNAS} 79, 2554--2558.}
+\refentry{10.1523/JNEUROSCI.1378-09.2009}{Komorowski, R. W., Manns, J. R., \& Eichenbaum, H. (2009). Robust conjunctive item--place coding by hippocampal neurons parallels learning what happens where. \textit{J. Neurosci.} 29, 9918--9929.}
+\refentry{10.1016/0006-8993(71)90358-1}{O'Keefe, J., \& Dostrovsky, J. (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. \textit{Brain Research} 34, 171--175.}
+\refentry{10.1098/rspb.2002.2009}{Rolls, E. T., Stringer, S. M., \& Trappenberg, T. P. (2002). A unified model of spatial and episodic memory. \textit{Proc. R. Soc. B} 269, 1087--1093.}
+\refentry{10.1136/jnnp.20.1.11}{Scoville, W. B., \& Milner, B. (1957). Loss of recent memory after bilateral hippocampal lesions. \textit{J. Neurol. Neurosurg. Psychiatry} 20, 11--21.}
+\refentry{10.1073/pnas.2528601123}{Slettmoen, T., et al. (2026). Place cells in CA1 lack topographical organization of firing locations. \textit{PNAS} 123, e2528601123.}
+\refentry{10.1038/s41467-024-54320-z}{Wang, C., et al. (2024). Early and late place cells during postnatal development of the hippocampus. \textit{Nature Communications} 15, 10075.}
+\refentry{10.1523/JNEUROSCI.16-06-02112.1996}{Zhang, K. (1996). Representation of spatial orientation by the intrinsic dynamics of the head-direction cell ensemble: A theory. \textit{J. Neurosci.} 16, 2112--2126.}
+\endgroup
+
+\end{document}

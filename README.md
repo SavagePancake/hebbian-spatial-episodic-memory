@@ -4,7 +4,20 @@ Can a network learn both **where it is** and **where it last saw an object**? In
 
 When object locations changed each episode, using fast links at recall raised accuracy from **37% to 68%**. When locations stayed fixed, the trained network recalled nearly every object even when it ignored fast links.
 
-## Run the experiment
+## Paper and figures
+
+[Read the paper](manuscript/Paper.pdf) or [open the LaTeX source](manuscript/Paper.tex). To compile it, run `lualatex Paper.tex` twice from the `manuscript` directory. The source uses the images in `figures/paper/`.
+
+To reproduce the paper figures without changing the saved results, run these commands from the repository root.
+
+```sh
+python -m pip install -r requirements.txt
+python reproduce.py
+```
+
+The plots are saved in `replot/figures/paper/`. To repeat training and evaluation from scratch in a separate folder, run `python reproduce.py --train`. That writes the results and figures to `rerun/`.
+
+## Run the experiment in place
 
 From the repository root, with Python 3 installed, one command rebuilds every result and figure from the same trained networks and prints the numbers the paper quotes:
 
@@ -19,6 +32,7 @@ It trains the six networks only if they are missing (or with `--retrain`). Other
 |---|---|
 | `python run_experiment.py` | Six trained networks (two environments × seeds 0, 1 and 2), saved as local pickle files, plus [the training summary](results/summary.json) |
 | `python check_recall.py` | Recall on 100 new episodes per seed: [objects moving](results/recall_check.json) and [objects fixed](results/fixed_recall_check.json) |
+| `python export_cells.py` | Weights, input codes and mean activities for Figure 4 in `results/figure4_weights.npz` |
 | `python make_figures.py` | Four diagnostic plots in `figures/` covering cell types, example neurons, training and recall |
 | `python "paper/Figure 1 (world).py"` … `"paper/Figure 5 (results).py"` | The five paper figures in `figures/paper/` |
 
@@ -38,23 +52,25 @@ The script writes `table_parameters.png`, `table_parameters.md` and `table_param
 
 ## Paper figures
 
-The [five numbered PNGs](figures/paper/) are ready to view on GitHub. Each has its own script in [paper/](paper/), and `python make_everything.py` redraws all five. Figures 4 and 5 read the trained networks and the recall results in `results/`.
+The [five numbered PNGs](figures/paper/) are ready to view on GitHub. Each has its own script in [paper/](paper/), and `python make_everything.py` redraws all five. Figure 4 reads the saved weight arrays and Figure 5 reads the recall scores in `results/`.
 
 | Figure | What it shows |
 |---|---|
 | [1. World](figures/paper/Figure%201.png) | The 60-position ring, six objects and the agent's recent path |
 | [2. Network](figures/paper/Figure%202.png) | How location and object inputs connect to the memory layer and position decoder |
 | [3. Spatial fingerprints](figures/paper/Figure%203.png) | The 36 location inputs and how similar each position is to position 20 |
-| [4. Cell specialization](figures/paper/Figure%204.png) | Cell types, preferred positions and responses to objects |
+| [4. Cell specialization](figures/paper/Figure%204.png) | Cell types, preferred positions and object-input weight magnitudes |
 | [5. Recall](figures/paper/Figure%205.png) | How object movement, slow learning and fast links affect recall |
 
 ## Results
 
 ### Which cells emerge?
 
-![Figure 4. Cell types, weight distributions, place fields and firing during object encounters](figures/paper/Figure%204.png)
+![Figure 4. Cell types, weight distributions, spatial input drive and object-input weight magnitudes](figures/paper/Figure%204.png)
 
 With moving objects, Figure 4a shows an average of **287 place cells and 80 object cells** per network. In the fixed environment, the same six objects always occupy the same positions. No cells met the object-cell criterion, and about 107 of 400 cells were mixed. The network could learn object and location together.
+
+Panel 4f shows the Euclidean norm of the six weights associated with each object at the end of training. Object codes can share inputs. The extra 30 walks are used only to identify silent cells in this figure.
 
 These counts match `results/summary.json`. Exact values can vary across runs and numerical environments (the same seeds give slightly different networks on different machines).
 

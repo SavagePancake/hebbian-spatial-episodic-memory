@@ -1,32 +1,15 @@
-"""
-Figure 1: emergence of spatial and object-selective neurons.
-
-(a) What the 400 memory neurons became, with objects moving every episode and with objects fixed
-    (mean over the three seeds).
-(b) Each cell's share of slow weight on the object inputs, cells ranked by that share, silent
-    cells last (moving objects, seed 0).
-(c) One place cell's drive from each position.
-(d) One object cell's drive from each object.
-(e) The place cells' drive from each position, sorted by preferred position: their fields tile the ring.
-(f) Every cell's mean firing while each object was in view, in the same cell order as (b).
-
-Panels (b) and (f) follow paper/fig_object_responses.py. Panels (c)-(e) use the drive each
-input alone produces through the slow weights. Panel (f) replays the 30 test episodes from the
-saved network, so it takes a few seconds.
-
-    python paper/fig_emergence.py            -> figures/paper/fig_emergence.png
-    python paper/fig_emergence.py --seed 1   (the seed shown in b-f)
+"""Figure 4. End-of-training weights and the distribution of cell classes.
+Run after export_cells.py or use the included reference data.
+The 30 frozen walks supply only the silent-cell check for this figure.
 """
 import argparse
-import pickle
-
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap, PowerNorm
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Patch
 
 from paper_style import INK, MUTED, OBJECT, PAGE_WIDTH, PLACE, ROOT, panel_letter, save, setup
-from cells import OBJECT_MIN, PLACE_MAX, label, record_activity, weight_shares
+from cells import OBJECT_MIN, PLACE_MAX, label
 
 COLOURS = {"place": PLACE, "object": OBJECT, "mixed": "#8056A3", "silent": MUTED}
 SEEDS = (0, 1, 2)
@@ -34,38 +17,34 @@ PLACE_CELL, OBJECT_CELL = 264, 384           # the example cells; replaced if th
 
 
 def load(condition, seed):
-    with (ROOT / "results" / f"{condition}_seed{seed}.pkl").open("rb") as f:
-        return pickle.load(f)
-
-
-def object_responses(saved):
-    """Mean firing of every cell on the steps when each object was in view, over the same
-    30 test episodes that labelled the cells (as in fig_object_responses.py)."""
-    net, world = saved["net"], saved["world"]
-    firing, _, objects = record_activity(net, world, n_episodes=30)
-    mean = firing.mean(axis=0)
-    _, share = weight_shares(net)
-    types = label(mean, share)
-    np.testing.assert_array_equal(types, saved["cells"]["labels"])
-    response = np.array([firing[objects == o].mean(axis=0) for o in range(net.cfg.n_objects_total)])
-    return response, share, types
+    prefix = f"{condition}_seed{seed}_"
+    with np.load(ROOT / "results" / "figure4_weights.npz", allow_pickle=False) as data:
+        W, mean = data[prefix + "W"], data[prefix + "mean"]
+        objects, locations = data[prefix + "objects"], data["locations"]
+    spatial, weights = W[:, :locations.shape[1]], W[:, locations.shape[1]:]
+    share = (weights**2).sum(axis=1)
+    # One row for each object, one column for each memory neuron.
+    # Different object codes may use some of the same six input channels.
+    magnitude = np.stack([np.linalg.norm(weights[:, code > 0], axis=1) for code in objects])
+    assert (np.count_nonzero(objects, axis=1) == 6).all()
+    assert np.all(magnitude**2 <= share[None, :] + 1e-12)
+    return dict(labels=label(mean, share), share=share, magnitude=magnitude,
+                position_drive=spatial @ locations.T, object_drive=weights @ objects.T)
 
 
 def pick(cells, kind, preferred):
-    """The example cell: `preferred` if it has the right label, else the most selective cell of that kind."""
     if cells["labels"][preferred] == kind:
         return preferred
     idx = np.flatnonzero(cells["labels"] == kind)
-    score = cells["stability"] if kind == "place" else cells["object_selectivity"]
-    return int(idx[np.nanargmax(score[idx])])
+    drive = cells["position_drive" if kind == "place" else "object_drive"]
+    return int(idx[np.argmax(drive[idx].max(axis=1))])
 
 
 def main(seed):
     setup()
     runs = {c: [load(c, s) for s in SEEDS] for c in ("moving", "fixed")}
-    saved = runs["moving"][seed]
-    cells = saved["cells"]
-    response, share, types = object_responses(saved)
+    cells = runs["moving"][seed]
+    magnitude, share, types = cells["magnitude"], cells["share"], cells["labels"]
     order = np.lexsort((share, types == "silent"))          # by object weight, silent cells last
     rank = np.arange(1, len(order) + 1)
 
@@ -84,7 +63,7 @@ def main(seed):
     for r, (cond, _) in enumerate(rows):
         left = 0.0
         for kind, colour in COLOURS.items():
-            n = np.mean([np.sum(run["cells"]["labels"] == kind) for run in runs[cond]])
+            n = np.mean([np.sum(run["labels"] == kind) for run in runs[cond]])
             if n > 0:
                 ax.barh(r, n, left=left, height=0.62, color=colour, edgecolor="white", lw=0.8)
                 if n >= 30:
@@ -98,7 +77,7 @@ def main(seed):
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     # ax.set_title("Object cells form only when objects move", loc="left")
-    ax.set_title("Object vs place cell split", loc="left")
+    ax.set_title("Cell types after training", loc="left")
 
     panel_letter(ax, "a", dx=-0.42, dy=1.04)
 
@@ -160,14 +139,14 @@ def main(seed):
     ax.set_yticks([1, 100, 200, len(place)])
     ax.set_xlabel("position on the ring")
     ax.set_ylabel(f"place cells ({len(place)}), sorted")
-    ax.set_title("Place fields tile the ring", loc="left")
+    ax.set_title("Spatial input drive", loc="left")
     panel_letter(ax, "e", dx=-0.42, dy=1.04)
 
-    # (f) every cell's response to every object, same order as (b)
+    # (f) per-object weight magnitude, same order as (b)
     ax = fig.add_subplot(row3[0])
-    image = ax.imshow(response[:, order], aspect="auto", interpolation="nearest", cmap="magma_r",
-                      norm=PowerNorm(0.5, vmin=0, vmax=response.max()),
-                      extent=(0.5, len(order) + 0.5, len(response) - 0.5, -0.5))
+    image = ax.imshow(magnitude[:, order], aspect="auto", interpolation="nearest", cmap="magma_r",
+                      vmin=0, vmax=1,
+                      extent=(0.5, len(order) + 0.5, len(magnitude) - 0.5, -0.5))
     for kind, colour in COLOURS.items():
         mask = types[order] == kind
         if not mask.any():
@@ -176,14 +155,14 @@ def main(seed):
         ax.axvspan(lo, hi, ymin=1.015, ymax=1.06, color=colour, clip_on=False, lw=0)
         if lo > 0.5:
             ax.axvline(lo, color=INK, lw=0.6)
-    ax.set_yticks(range(len(response)))
+    ax.set_yticks(range(len(magnitude)))
     ax.set_xticks([1, 100, 200, 300, 400])
     ax.tick_params(axis="y", length=0)
     ax.set_xlabel("cells, in the same order as (b)")
     ax.set_ylabel("object")
-    ax.set_title("Firing while each object is in view", loc="left", pad=9)
+    ax.set_title("Weight magnitude for each object at the end of training", loc="left", pad=9)
     cbar = fig.colorbar(image, cax=fig.add_subplot(row3[1]))
-    cbar.set_label("mean firing", fontsize=8)
+    cbar.set_label("$\\|w_{i,S_c}\\|_2$", fontsize=8)
     cbar.ax.tick_params(labelsize=7)
     cbar.outline.set_visible(False)
     panel_letter(ax, "f", dx=-0.07, dy=1.08)
@@ -192,7 +171,7 @@ def main(seed):
 
     # numbers for the caption
     for cond in ("moving", "fixed"):
-        means = {k: np.mean([np.sum(r["cells"]["labels"] == k) for r in runs[cond]]) for k in COLOURS}
+        means = {k: np.mean([np.sum(r["labels"] == k) for r in runs[cond]]) for k in COLOURS}
         print(cond, "mean counts:", {k: round(float(v), 1) for k, v in means.items()})
     print(f"seed {seed}:", {k: int(np.sum(types == k)) for k in COLOURS})
     for k in ("place", "mixed", "object"):
@@ -204,9 +183,9 @@ def main(seed):
     peaks = np.argmax(cells["position_drive"][place], axis=1)
     print(f"  place-cell peaks cover {len(set(peaks.tolist()))} of 60 positions")
     obj = types == "object"
-    sel = response[:, obj].max(0) / response[:, obj].sum(0)
-    print(f"  object cells: median share of their firing on their best object {np.median(sel):.2f}; "
-          f"objects that are some object cell's best: {len(set(np.argmax(response[:, obj], 0).tolist()))} of 12")
+    peak = magnitude[:, obj].max(axis=0)
+    print("Median peak object weight magnitude:", np.median(peak))
+    print("Median second largest:", np.median(np.sort(magnitude[:, obj], axis=0)[-2]))
 
 
 if __name__ == "__main__":
