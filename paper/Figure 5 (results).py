@@ -76,10 +76,6 @@ def main():
     fig.suptitle("Recall over 100 new episodes per seed", fontsize=11, weight="bold")
     fig.legend(*a.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(.5, .92),
                ncol=2, handlelength=1.4)
-    fig.text(.5, .065, f"Bars show means across {len(normal['with links'])} seeds. Error bars show ±1 SD. Dots show individual seeds. "
-             f"The dashed line marks chance ({CHANCE:.1%}).", ha="center", fontsize=8, color=MUTED)
-    fig.text(.5, .015, "Recall is correct within two positions. Freezing slow learning holds W, U and θ constant.",
-             ha="center", fontsize=8, color=MUTED)
     save(fig, "Figure 5.png")
 
 
