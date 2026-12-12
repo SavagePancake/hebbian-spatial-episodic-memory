@@ -23,9 +23,21 @@ python make_figures.py
 
 For a single training run, use `python train.py`. The default run lasts 400 episodes of 300 steps each.
 
+## Model parameters
+
+[View the parameter table (PNG)](figures/paper/table_parameters.png) for the ring, random walk, learning rules, recall and cell classification. The [table generator](paper/table_parameters.py) reads the defaults from [config.py](config.py) and the classification thresholds from [cells.py](cells.py).
+
+After installing the dependencies, run this from the repository root without training a network.
+
+```bash
+python paper/table_parameters.py
+```
+
+The script writes `table_parameters.png`, `table_parameters.md` and `table_parameters.tex` to `figures/paper/`. Only the PNG is tracked.
+
 ## Paper figures
 
-The [five numbered PNGs](figures/paper/) are ready to view on GitHub. The [paper scripts](paper/) are separate from `make_figures.py`. A fresh clone lacks `paper_style.py`, `fig_world.py`, `fig_results.py` and `fig_results_new.py`, which the numbered scripts use for plotting and fixed-location evaluation.
+The [five numbered PNGs](figures/paper/) are ready to view on GitHub. The [paper scripts](paper/) are separate from `make_figures.py`. To regenerate Figure 1, the script also needs `fig_world.py`. Figure 5 needs `fig_results.py` and, for fixed-location evaluation, `fig_results_new.py`. These three helpers are missing from a fresh clone.
 
 | Figure | What it shows |
 |---|---|
