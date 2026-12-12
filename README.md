@@ -1,74 +1,80 @@
-# Hebbian place cells and object cells
+# Hebbian spatial and episodic memory
 
-Can a layer of identical neurons sort itself into **place cells** and **object cells** using only local Hebbian learning?
+Can a network learn both **where it is** and **where it last saw an object**? In this simulation, 400 memory neurons start with the same learning rules and no assigned roles. As an agent explores a ring, some neurons become selective for places and others for objects. Fast connections between neurons help the agent recall an object's location from its identity alone.
 
-[Rolls, Stringer & Trappenberg (2002)](https://doi.org/10.1098/rspb.2002.2009) showed that one network can store both a map of space and memories of objects, but they decided in advance which neurons were spatial and which were for objects. Here, all 400 memory neurons start out the same. An agent walks around a ring track where objects are moved to new spots every episode. After training, most neurons have become either place cells or object cells. Fast one-shot links between them then let the network answer "where is object 9?" from the object alone.
+When object locations changed each episode, using fast links at recall raised accuracy from **37% to 68%**. When locations stayed fixed, the trained network recalled nearly every object even when it ignored fast links.
 
-## Quick start
+## Run the experiment
+
+From the repository root, with Python 3 installed, run the following commands in order. Training and evaluation write to `results/` and replace the corresponding JSON summaries.
 
 ```bash
-pip install -r requirements.txt
-
-python run_experiment.py   # train 6 networks, label their neurons, report recall   (~1-3 min)
-python check_recall.py     # extra recall tests on brand-new episodes              (~30 s)
-python make_figures.py     # draw the figures in figures/
+python -m pip install -r requirements.txt
+python run_experiment.py
+python check_recall.py
+python make_figures.py
 ```
 
-To watch a single network learn, run `python train.py`.
+| Command | What it produces |
+|---|---|
+| `python run_experiment.py` | Six trained networks (two environments × seeds 0, 1 and 2), saved as local pickle files, plus [the training summary](results/summary.json) |
+| `python check_recall.py` | [Recall results](results/recall_check.json) for 100 new episodes per seed in the moving-object environment |
+| `python make_figures.py` | Four diagnostic plots in `figures/` covering cell types, example neurons, training and recall |
 
-Every run is seeded, so you should get exactly the numbers below.
+For a single training run, use `python train.py`. The default run lasts 400 episodes of 300 steps each.
+
+## Paper figures
+
+The [five numbered PNGs](figures/paper/) are ready to view on GitHub. The [paper scripts](paper/) are separate from `make_figures.py`. A fresh clone lacks `paper_style.py`, `fig_world.py`, `fig_results.py` and `fig_results_new.py`, which the numbered scripts use for plotting and fixed-location evaluation.
+
+| Figure | What it shows |
+|---|---|
+| [1. World](figures/paper/Figure%201.png) | The 60-position ring, six objects and the agent's recent path |
+| [2. Network](figures/paper/Figure%202.png) | How location and object inputs connect to the memory layer and position decoder |
+| [3. Spatial fingerprints](figures/paper/Figure%203.png) | The 36 location inputs and how similar each position is to position 20 |
+| [4. Cell specialization](figures/paper/Figure%204.png) | Cell types, preferred positions and responses to objects |
+| [5. Recall](figures/paper/Figure%205.png) | How object movement, slow learning and fast links affect recall |
 
 ## Results
 
-**The neurons split into place cells and object cells.** Counts out of 400 memory neurons:
+### Which cells emerge?
 
-| Objects... | Seed | Place | Object | Mixed | Silent | Recall | Recall without fast links |
-|---|---|---:|---:|---:|---:|---:|---:|
-| move every episode | 0 | 290 | 87 | 7 | 16 | 69% | 39% |
-| | 1 | 292 | 83 | 10 | 15 | 61% | 36% |
-| | 2 | 293 | 66 | 29 | 12 | 63% | 34% |
-| | **mean** | **291.7** | **78.7** | **15.3** | **14.3** | **64%** | **36%** |
-| never move (control) | mean of 3 | 292.3 | 0 | 107.0 | 0.7 | 99% | 100% |
+![Figure 4. Cell types, weight distributions, place fields and firing during object encounters](figures/paper/Figure%204.png)
 
-Recall is the share of "where is it?" questions answered within 2 positions, over the last 100 of 400 training episodes. A random guess gets 8%.
+With moving objects, Figure 4a shows an average of **287 place cells and 80 object cells** per network. In the fixed environment, the same six objects always occupy the same positions. No cells met the object-cell criterion, and about 107 of 400 cells were mixed. The network could learn object and location together.
 
-The labels come from each neuron's weights, so they are checked against how the neurons fire. With moving objects, a typical place cell's firing map is the same in odd and even test episodes (median correlation 1.00), and a typical object cell sends 100% of its object-driven firing to one object.
+The committed training summary records a different moving-object run (about 292 place cells and 79 object cells on average). The counts above follow Figure 4. Exact values can vary across runs and numerical environments.
 
-![Cell types](figures/cell_types.png)
+### Where was the object?
 
-When objects move, each object turns up at a different spot every episode, so neurons that respond to it lose any link to a place and become pure object cells. When objects never move, an object always arrives together with the same spot, so neurons learn the two as one thing (mixed cells). They then don't need the fast links at all.
+![Figure 5. Recall with fast links used or ignored, across object layouts and learning conditions](figures/paper/Figure%205.png)
 
-![Two example neurons](figures/example_cells.png)
+After each walk, the network receives an object-only cue for each distinct object encountered. A prediction is correct within two positions of the object, including across the ring boundary. A uniform random guess succeeds **5/60 ≈ 8.3%** of the time.
 
-*Drive = a neuron's slow weights times each position's (left) or each object's (right) input pattern. Neuron 264 responds to position 30 and ignores objects. Neuron 384 responds to object 5; its weaker bumps near positions 22 and 51 are left over from the last two episodes, when object 5 sat at positions 22 and 50. Seed 0, end of training.*
+| Object locations | Learning during exploration | Fast links used at recall | Fast links ignored at recall |
+|---|---|---:|---:|
+| Change each episode | Slow weights and fast links update | 68% | 37% |
+| Change each episode | Only fast links update | 49% | 8% |
+| Stay fixed | Slow weights and fast links update | ≈100% | 100% |
 
-**The fast links do most of the recalling.**
+Figure 5 reports **100 new episodes per seed** after training. Each seed's score averages episode accuracies. Bars show the mean across three seeds, dots show individual seeds and error bars show ±1 sample standard deviation across seeds. The training summary separately reports recall over the last 100 training episodes.
 
-![Recall over training](figures/recall_over_training.png)
+- **Panel A** compares changing and fixed locations. Both networks continue learning. Their walks are generated separately and can differ even with the same seed.
+- **Panel B** reuses the moving-object episodes from panel A. Two copies of each trained network experience identical layouts and walks. One continues all learning. The other freezes the input weights, thresholds and decoder while fast links keep updating.
+- **Bar colors** indicate whether recall uses the fast links. Both colors use the trained input weights and decoder. This explains how the fixed-location network can recall objects even when it ignores fast links.
 
-*Mean of 3 seeds (thick) and each seed (thin).*
-
-`check_recall.py` tests the trained networks on 100 brand-new episodes per seed (about 1,540 questions in all) and answers every question three ways:
-
-![Recall check](figures/recall_check.png)
-
-*Bars: mean over 300 episodes; dots: each seed.*
-
-- **With the links**, recall is 31 points higher than without (95% CI 28-33). The links did better in 245 of 300 episodes, the same in 50 and worse in 5.
-- **The 37% without links is not zero memory.** The slow weights and the decoder keep learning a little during the episode. Freeze them and recall without links falls to chance (8%), while the links alone still get 49%.
-- **The links have to be from this episode.** Swapping in the links from before the episode gives 17%, worse than no links at all, because old links point to where the object used to be.
-- **Memory fades.** With the links, recall is 77% for objects seen in the last 50 steps, 65% for 51-150 steps ago and 54% for 151-299 steps ago.
+An additional control in `check_recall.py` restores the fast links from just before each episode for the recall test. With slow learning enabled, accuracy falls to 17%, suggesting that older associations can interfere with recall of the current layout.
 
 ## How the model works
 
 ### The world (`world.py`)
 
-- A ring of **60 positions** (59 is next to 0). Each episode the agent takes a 300-step random walk: each step it moves left, stays or moves right, and keeps its last move 80% of the time.
-- **6 of 12 objects** are placed on the track each episode, at least 4 positions apart, at new random spots every episode.
+- A ring of **60 positions** (59 is next to 0). Each episode the agent takes a 300-step random walk: each step it moves left, stays or moves right, and has an 80% chance of keeping its last move and otherwise resamples from all three moves.
+- **6 of 12 objects** are placed on the track each episode, at least 4 positions apart, with a fresh layout in the moving condition and the same layout throughout the fixed condition.
 - At every step the network gets **96 inputs**, `x = [F(p); O(o)]`:
   - `F(p)`: 36 numbers describing the position, like grid cells: `max(0, cos(2πp/λ + 2πj/6))²` for wavelengths λ = 60, 30, 20, 15, 12, 10 and 6 phases j each. Nearby positions get similar patterns.
   - `O(o)`: 60 numbers for the object standing here: 6 random lines on, the rest off. All zeros if no object is here.
-  - Each half is scaled to length 1, so neither can win just by being bigger.
+  - Each nonzero input block is normalized to length 1.
 
 ### One time step (`network.py`)
 
@@ -103,19 +109,19 @@ A neuron's weights end up as the average of the inputs it wins on, so what survi
 2. **Follow the links.** For 10 rounds, neurons fire from the cue plus the fast links of whoever fired last round: `y ← top20(d + 2·R y / Σy − θ)`. The links pull in the place cells that were firing when object 9 was seen.
 3. **Decode.** Add up the firing neurons' votes, `U y`, and answer with the position that has the most.
 
-"Without fast links" stops after step 1.
+When fast links are ignored, the decoder reads the activity from step 1 directly.
 
 ### How neurons are labelled (`cells.py`)
 
 After training, 30 test episodes are run with the slow weights frozen. Then:
 
 - `f_obj` = the share of a neuron's weight on the object inputs (sum of squared object weights; each row of `W` has length 1, so the location share is `1 − f_obj`).
-- **Silent** if its average firing is below 0.001.
+- **Silent** if its average firing is at or below 0.001.
 - **Place** if `f_obj < 0.45`, **object** if `f_obj > 0.55`, **mixed** in between.
 
 Two checks that the labels match how the neurons fire are also computed: place-field stability (correlation of a neuron's firing map in odd vs even test episodes) and object selectivity (share of its object-driven firing that goes to its favourite object).
 
-## Files
+## Source files
 
 | File | What's in it |
 |---|---|
@@ -124,10 +130,6 @@ Two checks that the labels match how the neurons fire are also computed: place-f
 | `network.py` | the memory network: one time step, the learning rules, recall |
 | `train.py` | running episodes, asking "where is it?", training one network |
 | `cells.py` | labelling neurons as place / object / mixed / silent |
-| `run_experiment.py` | the main experiment: moving vs fixed objects, 3 seeds each |
-| `check_recall.py` | recall tests on new episodes: with, without and with old links; slow learning on or frozen |
-| `make_figures.py` | the figures in `figures/` |
-| `results/` | `summary.json` and `recall_check.json` (the numbers above); `.pkl` files of the trained networks are written here too but not committed |
 
 ## Trying variations
 
@@ -148,8 +150,8 @@ Other things to try: `objects_move=False`, `n_winners=10`, `lr_fast=0.1`, `n_obj
 
 - Location is handed to the network as an input (`F(p)`). It doesn't work out where it is from its own movement.
 - The world is a 1D ring with 60 positions and 6 objects per episode.
-- Real hippocampal neurons often respond to both places and objects; these mostly pick one.
-- About a third of recall questions are still answered wrong.
+- The cell labels depend on the chosen activity and weight thresholds.
+- Results cover three seeds. Even with both learning mechanisms active, moving-object recall averages about 68%.
 
 ## Reference
 
