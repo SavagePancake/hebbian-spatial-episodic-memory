@@ -46,8 +46,6 @@ def main(seed=0):
     ax.set_ylim(-1.35, 1.35)
 
     ax.set_title(f"{n}-position ring, episode 1", loc="left", pad=10)
-    ax.annotate("a", (0, 1), xycoords="axes fraction", xytext=(-6, 10), textcoords="offset points", ha="right", va="baseline",
-            fontsize=10, weight="bold", color=INK)
     save(fig, "Figure 1.png")
 
 
