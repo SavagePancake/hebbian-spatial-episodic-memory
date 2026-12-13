@@ -1,0 +1,45 @@
+name: Compile paper
+
+on:
+  push:
+    branches: [journalSubmission]
+    paths:
+      - manuscript/Paper.tex
+      - 'figures/**'
+      - .github/workflows/compile-paper.yml
+  workflow_dispatch:
+
+concurrency:
+  group: compile-paper-journalSubmission
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/journalSubmission'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LuaLaTeX and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-extra texlive-fonts-recommended
+      - name: Compile manuscript twice
+        working-directory: manuscript
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct HEAD -- Paper.tex ../figures)
+          export FORCE_SOURCE_DATE=1
+          lualatex -interaction=nonstopmode -halt-on-error -file-line-error Paper.tex
+          lualatex -interaction=nonstopmode -halt-on-error -file-line-error Paper.tex
+      - name: Commit updated PDF
+        run: |
+          git add -- manuscript/Paper.pdf
+          if git diff --cached --quiet -- manuscript/Paper.pdf; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Rebuild manuscript PDF' -- manuscript/Paper.pdf
+          git push origin HEAD:refs/heads/journalSubmission
